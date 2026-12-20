@@ -1,0 +1,40 @@
+$ python3 vps_restore_mini.py /tmp/vps-fixture/backups   # synthetic fixture
+backup:      /tmp/vps-fixture/backups/backup-new.tar.gz
+archives:    2 in dir, checking newest
+age:         0.0h (limit 48h)
+size:        193 B on disk, 4.9 KiB uncompressed
+contents:    2 files, 2 dirs, largest srv/data.bin (4.9 KiB)
+sha256:      6936e7952b42bdcd2b3258423015dcb2a3a0ad8da94100fa140b824dd777f3d7
+extracted:   nothing (read-only drill)
+RESULT: ok — backup readable, drill passed
+exit=0
+
+$ python3 vps_restore_mini.py /tmp/vps-fixture/backups/backup-old.tar.gz  # stale
+backup:      /tmp/vps-fixture/backups/backup-old.tar.gz
+age:         120.0h (limit 48h)
+size:        158 B on disk, 12 B uncompressed
+contents:    1 files, 1 dirs, largest etc/app.conf (12 B)
+sha256:      48d5e800488ca05938dc86692f10b9194e7db20d3fbb1d075381798540d3e181
+extracted:   nothing (read-only drill)
+ISSUE: newest backup is 120.0h old (limit 48h) — is the backup job still running?
+RESULT: 1 issue(s) found
+exit=1
+
+$ python3 vps_restore_mini.py /tmp/vps-fixture/backups --json
+{
+  "path": "/tmp/vps-fixture/backups/backup-new.tar.gz",
+  "archive_bytes": 193,
+  "age_hours": 0.0,
+  "archives_in_dir": 2,
+  "sha256": "6936e7952b42bdcd2b3258423015dcb2a3a0ad8da94100fa140b824dd777f3d7",
+  "files": 2,
+  "dirs": 2,
+  "uncompressed_bytes": 5012,
+  "largest_member": "srv/data.bin",
+  "largest_bytes": 5000,
+  "newest_member_mtime": 1797800388.0,
+  "unsafe_paths": [],
+  "issues": [],
+  "ok": true
+}
+exit=0

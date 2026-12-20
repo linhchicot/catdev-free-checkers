@@ -1,0 +1,36 @@
+$ python3 envleak_mini.py ./demo-app   # synthetic fixture, fake values, .env force-added to git
+envleak_mini — ./demo-app
+  .env keys: 3   .env.example keys: 3
+  Undocumented (in .env, not .env.example): STRIPE_SECRET_KEY
+    -> add key names (no values) to .env.example so fresh deploys don't break
+  Missing locally (in .env.example, not .env): SENTRY_DSN
+    -> set them in .env or remove them from .env.example
+  Duplicate keys in .env: DEBUG
+    -> later value wins in most loaders — delete the stale line
+  WARNING git tracks: .env
+    -> git rm --cached the file, add .env to .gitignore, and ROTATE every
+       secret in it: anything ever committed must be treated as leaked
+  RESULT: 4 issue(s) found
+[exit code: 1]
+
+$ python3 envleak_mini.py ./demo-app --json
+{
+  "directory": "./demo-app",
+  "env_keys": 3,
+  "example_present": true,
+  "example_keys": 3,
+  "undocumented": [
+    "STRIPE_SECRET_KEY"
+  ],
+  "missing_locally": [
+    "SENTRY_DSN"
+  ],
+  "duplicates_in_env": [
+    "DEBUG"
+  ],
+  "duplicates_in_example": [],
+  "git_tracked_env_files": [
+    ".env"
+  ],
+  "issues": 4
+}
